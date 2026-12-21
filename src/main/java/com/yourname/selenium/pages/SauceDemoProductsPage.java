@@ -59,7 +59,6 @@ public class SauceDemoProductsPage {
         new WebDriverWait(driver, Duration.ofSeconds(15))
             .until(ExpectedConditions.visibilityOf(title));
 
-        // System.out.println("Title is visible: " + title.getText());
         return title.isDisplayed() && addToBasket.get(0).isDisplayed();
     }
 
@@ -74,7 +73,6 @@ public class SauceDemoProductsPage {
         new WebDriverWait(driver, Duration.ofSeconds(5))
             .until(ExpectedConditions.visibilityOf(removeButton));
 
-        // System.out.println("Remove button is visible: " + removeButton.getText());
         return removeButton.isDisplayed();
     }
 
@@ -82,7 +80,6 @@ public class SauceDemoProductsPage {
         new WebDriverWait(driver, Duration.ofSeconds(5))
             .until(ExpectedConditions.visibilityOf(cartBadge));
 
-        // System.out.println("Cart badge is visible: " + cartBadge.getText());
         return cartBadge.isDisplayed();
     }
 
@@ -93,7 +90,6 @@ public class SauceDemoProductsPage {
 
     public String getProductText() {
         if (product != null && product.size() > 0) {
-            // System.out.println("First product text: " + product.get(0).getText());
             String firstProductText = product.get(0).getText();
         try (BufferedWriter writer = new BufferedWriter(new FileWriter("outputProduct.txt", true))) {
             writer.write(firstProductText);
@@ -105,7 +101,6 @@ public class SauceDemoProductsPage {
             return firstProductText;
 
         } else {
-        // System.out.println("No products found.");
         return "";
         }
     }
@@ -138,7 +133,6 @@ public class SauceDemoProductsPage {
     public List<String> getTexts() {
         List <String> texts = new ArrayList<>();
         for (WebElement item : menuItem) {
-            // System.out.println(item.getText());
             texts.add(item.getText());
         }
         return texts;
