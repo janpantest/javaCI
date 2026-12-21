@@ -115,8 +115,23 @@ public class SauceDemoProductsPage {
     }
 
     public void logout() {
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(15));
+
+        // Open hamburger menu
+        wait.until(ExpectedConditions.elementToBeClickable(hamburgerMenu));
         hamburgerMenu.click();
-        // System.out.println(getTexts());
+
+        // Wait until sidebar is visible
+        wait.until(ExpectedConditions.visibilityOfElementLocated(
+            org.openqa.selenium.By.cssSelector("div.bm-menu")
+        ));
+
+        // Wait until logout button is visible and clickable
+        wait.until(ExpectedConditions.visibilityOf(logoutButton));
+
+        wait.until(ExpectedConditions.elementToBeClickable(logoutButton));
+
+        // Click logout
         logoutButton.click();
     }
 
