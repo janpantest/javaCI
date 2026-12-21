@@ -10,7 +10,7 @@ import org.junit.Before;
 import org.junit.Test;
 import org.openqa.selenium.WebDriver;
 
-import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 public class SauceDemoTest {
@@ -46,17 +46,17 @@ public class SauceDemoTest {
 
         assertTrue("Title of product should be visible", productsPage.isTitleVisible());
         productsPage.addFirstProductToBasket();
-        productsPage.isRemoveButtonVisible();
-        assertTrue("Remove button should be visible", productsPage.isCartBadgeVisible());
+        assertTrue("Remove button should be visible", productsPage.isRemoveButtonVisible());
+        assertTrue("Cart badge should be visible", productsPage.isCartBadgeVisible());
         productsPage.getAllProductsName();
         String product = productsPage.getProductText();
         productsPage.goToCart();
 
-        cartPage.checkCartTitle(cartTitle);
-        cartPage.checkProductName(product);
+        assertEquals("Cart title should match", cartTitle, cartPage.getCartTitle());
+        assertEquals("Product in cart should match the added product", product, cartPage.getFirstProductName());
         assertTrue("Cart buttons are visible", cartPage.areButtonsVisible());
         cartPage.removeFromCart();
-        assertFalse("Badge is not visible", cartPage.cartBageNotVisible());
+        assertTrue("Cart badge should disappear after removing the product", cartPage.isCartBadgeNotVisible());
         cartPage.continueInShopping();
 
         assertTrue("Title of product should be visible", productsPage.isTitleVisible());

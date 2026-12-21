@@ -1,5 +1,6 @@
 package com.yourname.selenium.pages;
 
+import org.openqa.selenium.NoSuchElementException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
@@ -58,13 +59,12 @@ public class SauceDemoProductsPage {
         new WebDriverWait(driver, Duration.ofSeconds(15))
             .until(ExpectedConditions.visibilityOf(title));
 
-        // System.out.println("Title is visible: " + title.getText());
         return title.isDisplayed() && addToBasket.get(0).isDisplayed();
     }
 
     public void addFirstProductToBasket() {
         // System.out.println("Number of products available to add to basket: " + addToBasket.size());
-        if (addToBasket.size() > 1) {
+        if (!addToBasket.isEmpty()) {
             addToBasket.get(0).click();
         }
     }
@@ -73,7 +73,6 @@ public class SauceDemoProductsPage {
         new WebDriverWait(driver, Duration.ofSeconds(5))
             .until(ExpectedConditions.visibilityOf(removeButton));
 
-        // System.out.println("Remove button is visible: " + removeButton.getText());
         return removeButton.isDisplayed();
     }
 
@@ -81,17 +80,16 @@ public class SauceDemoProductsPage {
         new WebDriverWait(driver, Duration.ofSeconds(5))
             .until(ExpectedConditions.visibilityOf(cartBadge));
 
-        // System.out.println("Cart badge is visible: " + cartBadge.getText());
         return cartBadge.isDisplayed();
     }
 
     public void waitFor(WebElement element) {
-        new WebDriverWait(driver, Duration.ofSeconds(10));
+        new WebDriverWait(driver, Duration.ofSeconds(10))
+            .until(ExpectedConditions.visibilityOf(element));
     }
 
     public String getProductText() {
         if (product != null && product.size() > 0) {
-            // System.out.println("First product text: " + product.get(0).getText());
             String firstProductText = product.get(0).getText();
         try (BufferedWriter writer = new BufferedWriter(new FileWriter("outputProduct.txt", true))) {
             writer.write(firstProductText);
@@ -103,7 +101,6 @@ public class SauceDemoProductsPage {
             return firstProductText;
 
         } else {
-        // System.out.println("No products found.");
         return "";
         }
     }
@@ -113,34 +110,51 @@ public class SauceDemoProductsPage {
     }
 
     public void logout() {
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(15));
+
+        // Open hamburger menu
+        wait.until(ExpectedConditions.elementToBeClickable(hamburgerMenu));
         hamburgerMenu.click();
-        // System.out.println(getTexts());
+
+        // Wait until sidebar is visible
+        wait.until(ExpectedConditions.visibilityOfElementLocated(
+            org.openqa.selenium.By.cssSelector("div.bm-menu")
+        ));
+
+        // Wait until logout button is visible and clickable
+        wait.until(ExpectedConditions.visibilityOf(logoutButton));
+
+        wait.until(ExpectedConditions.elementToBeClickable(logoutButton));
+
+        // Click logout
         logoutButton.click();
     }
 
     public List<String> getTexts() {
         List <String> texts = new ArrayList<>();
         for (WebElement item : menuItem) {
-            // System.out.println(item.getText());
             texts.add(item.getText());
         }
         return texts;
     }
 
+    // Opens the hamburger menu once and clicks the item whose text matches.
     public void clickSpecificButton(String text) {
         hamburgerMenu.click();
+        new WebDriverWait(driver, Duration.ofSeconds(5))
+            .until(ExpectedConditions.visibilityOfAllElements(menuItem));
+
         for (WebElement button : menuItem) {
-            // System.out.println(item.getText());
             if (button.getText().equals(text)) {
                 button.click();
+                return; // stop here: the click can change the page and make the other items stale
             }
         }
+        throw new NoSuchElementException("Menu item not found: " + text);
     }
 
     public void clickOnButtonFromMenu(String text) {
-        hamburgerMenu.click();
         clickSpecificButton(text);
-        logoutButton.click();
     }
 
     public void getAllProductsName() {
