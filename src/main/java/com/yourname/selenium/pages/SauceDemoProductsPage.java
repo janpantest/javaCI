@@ -1,5 +1,6 @@
 package com.yourname.selenium.pages;
 
+import org.openqa.selenium.NoSuchElementException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
@@ -64,7 +65,7 @@ public class SauceDemoProductsPage {
 
     public void addFirstProductToBasket() {
         // System.out.println("Number of products available to add to basket: " + addToBasket.size());
-        if (addToBasket.size() > 1) {
+        if (!addToBasket.isEmpty()) {
             addToBasket.get(0).click();
         }
     }
@@ -86,7 +87,8 @@ public class SauceDemoProductsPage {
     }
 
     public void waitFor(WebElement element) {
-        new WebDriverWait(driver, Duration.ofSeconds(10));
+        new WebDriverWait(driver, Duration.ofSeconds(10))
+            .until(ExpectedConditions.visibilityOf(element));
     }
 
     public String getProductText() {
@@ -127,20 +129,23 @@ public class SauceDemoProductsPage {
         return texts;
     }
 
+    // Opens the hamburger menu once and clicks the item whose text matches.
     public void clickSpecificButton(String text) {
         hamburgerMenu.click();
+        new WebDriverWait(driver, Duration.ofSeconds(5))
+            .until(ExpectedConditions.visibilityOfAllElements(menuItem));
+
         for (WebElement button : menuItem) {
-            // System.out.println(item.getText());
             if (button.getText().equals(text)) {
                 button.click();
+                return; // stop here: the click can change the page and make the other items stale
             }
         }
+        throw new NoSuchElementException("Menu item not found: " + text);
     }
 
     public void clickOnButtonFromMenu(String text) {
-        hamburgerMenu.click();
         clickSpecificButton(text);
-        logoutButton.click();
     }
 
     public void getAllProductsName() {

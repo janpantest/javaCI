@@ -27,7 +27,7 @@ public class IceTest {
     public void setUp() {
         String url = "https://icehrmpro.gamonoid.com/login.php?";
 
-        WebDriverManager.chromedriver().setup();
+        WebDriverManager.firefoxdriver().setup();
 
         driver = new FirefoxDriver();
         driver.manage().window().maximize();
